@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MDwebsites — Websites & Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#100F1B;
+    --panel:#17162A;
+    --panel2:#1E1C35;
+    --violet:#7C3AED;
+    --violet-light:#A78BFA;
+    --coral:#FF5A5F;
+    --lime:#D4FF3F;
+    --text:#F5F3FF;
+    --muted:#9995B0;
+    --line: rgba(245,243,255,0.12);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--lime); color:var(--ink); }
+
+  h1,h2,h3,h4{ font-family:'Space Grotesk', sans-serif; font-weight:600; letter-spacing:-0.01em; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 24px; }
+
+  /* subtle grid texture */
+  .bg-grid{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(245,243,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,243,255,0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(16,15,27,0.8);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{ display:flex; align-items:center; justify-content:space-between; height:72px; }
+  .logo{ font-family:'Space Grotesk'; font-weight:700; font-size:1.25rem; display:flex; align-items:center; gap:8px;}
+  .logo .dot{ width:8px; height:8px; border-radius:50%; background:var(--lime); box-shadow:0 0 12px var(--lime); }
+  .navlinks{ display:flex; gap:32px; font-size:0.92rem; color:var(--muted); }
+  .navlinks a:hover{ color:var(--text); }
+  .nav-cta{
+    background:var(--lime); color:var(--ink); font-weight:600; font-size:0.88rem;
+    padding:10px 18px; border-radius:999px;
+    box-shadow:0 0 0 0 rgba(212,255,63,0.5);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .nav-cta:hover{ transform:translateY(-1px); box-shadow:0 4px 20px rgba(212,255,63,0.25); }
+  .navlinks-mobile{ display:none; }
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    position:relative; z-index:1;
+    padding:120px 0 100px;
+    overflow:hidden;
+  }
+  .hero-inner{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:center; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono'; font-size:0.78rem; color:var(--violet-light);
+    background:rgba(124,58,237,0.12); border:1px solid rgba(124,58,237,0.3);
+    padding:6px 14px; border-radius:999px; margin-bottom:24px;
+  }
+  h1.headline{
+    font-size:clamp(2.4rem, 5vw, 4rem);
+    line-height:1.04;
+    margin-bottom:24px;
+  }
+  h1.headline .accent{ color:var(--lime); }
+  h1.headline .accent2{ color:var(--coral); }
+  .hero p.sub{
+    font-size:1.15rem; color:var(--muted); max-width:520px; margin-bottom:36px;
+  }
+  .hero-ctas{ display:flex; gap:16px; flex-wrap:wrap; }
+  .btn-primary{
+    background:var(--violet); color:#fff; font-weight:600; padding:16px 28px; border-radius:12px;
+    font-size:1rem; border:1px solid var(--violet);
+    transition:transform .15s ease, background .15s ease;
+    display:inline-block;
+  }
+  .btn-primary:hover{ background:#6d28d9; transform:translateY(-2px); }
+  .btn-secondary{
+    background:transparent; color:var(--text); font-weight:600; padding:16px 28px; border-radius:12px;
+    font-size:1rem; border:1px solid var(--line);
+    transition:border-color .15s ease, background .15s ease;
+    display:inline-block;
+  }
+  .btn-secondary:hover{ border-color:var(--violet-light); background:rgba(124,58,237,0.08); }
+
+  /* signature: pipeline/chain visual */
+  .pipeline{
+    position:relative;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:28px;
+  }
+  .pipeline-header{ display:flex; gap:6px; margin-bottom:20px; }
+  .pipeline-header span{ width:10px; height:10px; border-radius:50%; background:var(--line); }
+  .pipeline-header span:nth-child(1){ background:var(--coral); }
+  .pipeline-header span:nth-child(2){ background:var(--lime); }
+  .pipeline-header span:nth-child(3){ background:var(--violet-light); }
+  .node{
+    display:flex; align-items:center; gap:14px;
+    padding:14px 16px;
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:12px;
+    font-family:'JetBrains Mono'; font-size:0.85rem;
+    position:relative;
+  }
+  .node + .node{ margin-top:0; }
+  .node .idx{
+    width:26px; height:26px; border-radius:8px; background:rgba(124,58,237,0.2); color:var(--violet-light);
+    display:flex; align-items:center; justify-content:center; font-size:0.78rem; flex-shrink:0;
+  }
+  .connector{ width:2px; height:22px; background:linear-gradient(var(--violet), transparent); margin-left:31px; }
+  .node .label-main{ color:var(--text); }
+  .node .label-sub{ color:var(--muted); font-size:0.78rem; }
+  .node.done .idx{ background:rgba(212,255,63,0.2); color:var(--lime); }
+  .node.active{ border-color:var(--violet); box-shadow:0 0 0 1px var(--violet), 0 0 24px rgba(124,58,237,0.25); }
+  .pulse{ width:8px; height:8px; border-radius:50%; background:var(--lime); margin-left:auto; animation:pulse 1.8s infinite; flex-shrink:0; }
+  @keyframes pulse{ 0%,100%{ opacity:1; transform:scale(1);} 50%{ opacity:0.4; transform:scale(0.8);} }
+
+  /* ---------- SECTIONS shared ---------- */
+  section{ position:relative; z-index:1; padding:100px 0; }
+  .section-head{ max-width:640px; margin-bottom:56px; }
+  .section-head .eyebrow{ margin-bottom:16px; }
+  .section-head h2{ font-size:clamp(1.8rem, 3.4vw, 2.6rem); margin-bottom:16px; }
+  .section-head p{ color:var(--muted); font-size:1.05rem; }
+
+  /* ---------- SERVICES ---------- */
+  .services-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .service-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:32px;
+    transition:transform .2s ease, border-color .2s ease;
+  }
+  .service-card:hover{ transform:translateY(-4px); border-color:var(--violet); }
+  .service-card .icon{
+    width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    margin-bottom:20px; font-size:1.3rem;
+  }
+  .service-card:nth-child(1) .icon{ background:rgba(124,58,237,0.18); }
+  .service-card:nth-child(2) .icon{ background:rgba(255,90,95,0.18); }
+  .service-card:nth-child(3) .icon{ background:rgba(212,255,63,0.18); }
+  .service-card:nth-child(4) .icon{ background:rgba(124,58,237,0.18); }
+  .service-card:nth-child(5) .icon{ background:rgba(255,90,95,0.18); }
+  .service-card:nth-child(6) .icon{ background:rgba(212,255,63,0.18); }
+  .service-card h3{ font-size:1.15rem; margin-bottom:10px; }
+  .service-card p{ color:var(--muted); font-size:0.95rem; }
+
+  /* ---------- PROCESS ---------- */
+  .process-list{ display:flex; flex-direction:column; }
+  .process-row{
+    display:grid; grid-template-columns:100px 1fr; gap:32px;
+    padding:28px 0; border-top:1px solid var(--line);
+    align-items:start;
+  }
+  .process-row:last-child{ border-bottom:1px solid var(--line); }
+  .process-row .step-label{ font-family:'JetBrains Mono'; color:var(--violet-light); font-size:0.9rem; }
+  .process-row h3{ font-size:1.15rem; margin-bottom:8px; }
+  .process-row p{ color:var(--muted); max-width:600px; }
+
+  /* ---------- FREE QUOTE ---------- */
+  .quote-strip{
+    background:linear-gradient(180deg, rgba(124,58,237,0.1), transparent);
+    padding:80px 0;
+  }
+  .quote-inner{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:center; }
+  .quote-copy h2{ font-size:clamp(1.7rem,3.2vw,2.4rem); margin-bottom:16px; }
+  .quote-copy p{ color:var(--muted); margin-bottom:28px; max-width:480px; }
+  .quote-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:26px;
+  }
+  .quote-card .node + .connector{ margin-top:0; }
+
+  /* ---------- PRICING ---------- */
+  .pricing-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; align-items:stretch; }
+  .price-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:36px 30px;
+    display:flex; flex-direction:column;
+  }
+  .price-card.featured{
+    background:linear-gradient(180deg, rgba(124,58,237,0.16), var(--panel) 40%);
+    border:1px solid var(--violet);
+    position:relative;
+    transform:translateY(-8px);
+  }
+  .price-card.featured::before{
+    content:"MOST POPULAR";
+    position:absolute; top:-13px; left:30px;
+    background:var(--lime); color:var(--ink); font-family:'JetBrains Mono'; font-size:0.7rem; font-weight:700;
+    padding:5px 12px; border-radius:999px; letter-spacing:0.04em;
+  }
+  .price-card .tier-name{ font-family:'JetBrains Mono'; color:var(--muted); font-size:0.85rem; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:12px; }
+  .price-card .tier-price{ font-size:2.6rem; font-family:'Space Grotesk'; font-weight:700; margin-bottom:4px; }
+  .price-card .tier-price span{ font-size:1rem; color:var(--muted); font-weight:400; font-family:'Inter'; }
+  .price-card .tier-desc{ color:var(--muted); font-size:0.92rem; margin-bottom:28px; }
+  .price-card ul{ list-style:none; margin-bottom:32px; flex-grow:1; }
+  .price-card li{ display:flex; gap:10px; padding:9px 0; font-size:0.92rem; border-top:1px solid var(--line); }
+  .price-card li:first-child{ border-top:none; }
+  .price-card li .check{ color:var(--lime); flex-shrink:0; }
+  .price-card .btn-secondary, .price-card .btn-primary{ text-align:center; width:100%; }
+
+  .pricing-note{ text-align:center; color:var(--muted); font-size:0.9rem; margin-top:32px; }
+
+  /* ---------- AUTOMATION STRIP ---------- */
+  .auto-strip{
+    background:var(--panel);
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .auto-grid{ display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+  .auto-grid h2{ font-size:clamp(1.7rem,3vw,2.3rem); margin-bottom:18px; }
+  .auto-grid p{ color:var(--muted); margin-bottom:24px; }
+  .auto-list{ list-style:none; }
+  .auto-list li{ display:flex; gap:12px; padding:10px 0; font-size:0.95rem; }
+  .auto-list .check{ color:var(--coral); }
+
+  /* ---------- INQUIRY FORM ---------- */
+  .form-shell{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:48px;
+    display:grid;
+    grid-template-columns:0.9fr 1.1fr;
+    gap:48px;
+  }
+  .form-side h2{ font-size:1.9rem; margin-bottom:16px; }
+  .form-side p{ color:var(--muted); margin-bottom:28px; }
+  .form-perk{ display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px solid var(--line); }
+  .form-perk:first-of-type{ border-top:none; }
+  .form-perk .num{ font-family:'JetBrains Mono'; color:var(--lime); font-size:0.85rem; flex-shrink:0; }
+  .form-perk .txt{ font-size:0.92rem; color:var(--muted); }
+
+  form{ display:flex; flex-direction:column; gap:16px; }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  label{ font-size:0.82rem; color:var(--muted); margin-bottom:6px; display:block; font-family:'JetBrains Mono'; }
+  input, select, textarea{
+    width:100%;
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:13px 14px;
+    color:var(--text);
+    font-family:'Inter';
+    font-size:0.95rem;
+    outline:none;
+    transition:border-color .15s ease;
+  }
+  input:focus, select:focus, textarea:focus{ border-color:var(--violet-light); }
+  textarea{ resize:vertical; min-height:100px; }
+  .field{ display:flex; flex-direction:column; }
+  .submit-btn{
+    background:var(--lime); color:var(--ink); font-weight:700; padding:16px; border-radius:10px;
+    border:none; font-size:1rem; cursor:pointer; margin-top:8px; font-family:'Space Grotesk';
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .submit-btn:hover{ transform:translateY(-2px); box-shadow:0 6px 24px rgba(212,255,63,0.25); }
+  .submit-btn:focus-visible, a:focus-visible, button:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }
+  .form-status{ font-size:0.88rem; font-family:'JetBrains Mono'; min-height:20px; }
+  .form-status.ok{ color:var(--lime); }
+  .form-status.err{ color:var(--coral); }
+
+  /* ---------- TESTIMONIALS ---------- */
+  .testimonials-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .t-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:28px;
+    display:flex; flex-direction:column;
+  }
+  .t-stars{ color:var(--lime); font-size:0.95rem; letter-spacing:2px; margin-bottom:16px; }
+  .t-quote{ color:var(--text); font-size:0.98rem; line-height:1.55; margin-bottom:24px; flex-grow:1; }
+  .t-person{ display:flex; align-items:center; gap:12px; }
+  .t-avatar{
+    width:40px; height:40px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk'; font-weight:700; font-size:0.9rem; color:var(--ink);
+  }
+  .t-card:nth-child(1) .t-avatar{ background:var(--lime); }
+  .t-card:nth-child(2) .t-avatar{ background:var(--coral); }
+  .t-card:nth-child(3) .t-avatar{ background:var(--violet-light); }
+  .t-name{ font-size:0.92rem; font-weight:600; }
+  .t-role{ font-size:0.82rem; color:var(--muted); }
+  .t-disclaimer{ text-align:center; color:var(--muted); font-size:0.82rem; margin-top:32px; }
+
+  /* ---------- PRICING + INQUIRE (two-column) ---------- */
+  .two-col-grid{ display:grid; grid-template-columns:1.05fr 0.95fr; gap:48px; align-items:start; }
+
+  .tier-toggle{
+    display:inline-flex; background:var(--panel); border:1px solid var(--line);
+    border-radius:999px; padding:4px; gap:4px; margin-bottom:24px;
+  }
+  .tier-toggle button{
+    border:none; background:transparent; color:var(--muted);
+    font-family:'Space Grotesk'; font-weight:600; font-size:0.88rem;
+    padding:10px 18px; border-radius:999px; cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  .tier-toggle button.active{ background:var(--violet); color:#fff; }
+  .tier-toggle button:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }
+
+  .tier-display{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:32px;
+    position:relative;
+  }
+  .tier-display .tier-badge{
+    position:absolute; top:-13px; left:30px;
+    background:var(--lime); color:var(--ink); font-family:'JetBrains Mono'; font-size:0.7rem; font-weight:700;
+    padding:5px 12px; border-radius:999px; letter-spacing:0.04em;
+    display:none;
+  }
+  .tier-display.is-pro .tier-badge{ display:inline-block; }
+  .tier-price-big{ font-size:2.6rem; font-family:'Space Grotesk'; font-weight:700; }
+  .tier-price-big span{ font-size:1rem; color:var(--muted); font-weight:400; font-family:'Inter'; }
+  .tier-desc-big{ color:var(--muted); margin:8px 0 26px; font-size:0.95rem; }
+  .stat-rows{ display:flex; flex-direction:column; margin-bottom:28px; }
+  .stat-row{ display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 0; border-top:1px solid var(--line); }
+  .stat-row:first-child{ border-top:none; }
+  .stat-label{ font-size:0.93rem; }
+  .stat-value{
+    font-family:'JetBrains Mono'; font-size:0.8rem; background:var(--panel2); border:1px solid var(--line);
+    padding:6px 14px; border-radius:999px; color:var(--violet-light); white-space:nowrap; text-align:right;
+  }
+  .tier-cta{ width:100%; text-align:center; }
+
+  .form-shell-compact{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:32px;
+  }
+  .form-shell-compact h2{ font-size:1.5rem; margin-bottom:8px; }
+  .form-shell-compact > p{ color:var(--muted); margin-bottom:24px; font-size:0.95rem; }
+
+  /* ---------- FLOATING REVIEW TOAST ---------- */
+  .review-toast{
+    position:fixed; left:20px; bottom:20px; z-index:70;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px 18px; max-width:300px;
+    display:flex; gap:12px; align-items:flex-start;
+    box-shadow:0 16px 40px rgba(0,0,0,0.45);
+    transform:translateY(16px); opacity:0; pointer-events:none;
+    transition:transform .4s ease, opacity .4s ease;
+  }
+  .review-toast.show{ transform:translateY(0); opacity:1; pointer-events:auto; }
+  .review-toast .rt-avatar{
+    width:36px; height:36px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk'; font-weight:700; font-size:0.78rem; color:var(--ink); background:var(--lime);
+  }
+  .review-toast .rt-body{ flex:1; min-width:0; }
+  .review-toast .rt-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .review-toast .rt-name{ font-size:0.84rem; font-weight:600; }
+  .review-toast .rt-close{
+    background:none; border:none; color:var(--muted); cursor:pointer;
+    font-size:0.95rem; line-height:1; padding:2px; flex-shrink:0;
+  }
+  .review-toast .rt-stars{ color:var(--lime); font-size:0.72rem; margin:2px 0 4px; letter-spacing:1px; }
+  .review-toast .rt-text{ font-size:0.8rem; color:var(--muted); line-height:1.4; }
+
+  .tier-cta-row{ display:flex; gap:12px; flex-wrap:wrap; }
+  .tier-cta-row .btn-primary,
+  .tier-cta-row .btn-secondary{ flex:1; text-align:center; white-space:nowrap; }
+
+  /* ---------- DEMO PREVIEW MODAL ---------- */
+  .demo-modal-overlay{
+    position:fixed; inset:0; z-index:100;
+    background:rgba(8,7,16,0.7); backdrop-filter:blur(6px);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .demo-modal-overlay.open{ opacity:1; pointer-events:auto; }
+  .demo-modal{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px;
+    max-width:600px; width:100%; max-height:85vh; overflow-y:auto; padding:28px;
+    transform:translateY(14px); transition:transform .25s ease;
+  }
+  .demo-modal-overlay.open .demo-modal{ transform:translateY(0); }
+  .demo-modal-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:20px; }
+  .demo-modal-head h3{ font-size:1.25rem; margin-bottom:4px; }
+  .demo-modal-head p{ color:var(--muted); font-size:0.88rem; }
+  .demo-close{
+    background:none; border:1px solid var(--line); color:var(--muted);
+    width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:1rem; flex-shrink:0;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .demo-close:hover{ border-color:var(--violet-light); color:var(--text); }
+  .demo-close:focus-visible{ outline:2px solid var(--lime); outline-offset:2px; }
+
+  .demo-browser{ border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--panel2); }
+  .demo-browser-bar{ display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--ink); border-bottom:1px solid var(--line); }
+  .demo-browser-bar span{ width:9px; height:9px; border-radius:50%; background:var(--line); flex-shrink:0; }
+  .demo-browser-bar span:nth-child(1){ background:var(--coral); }
+  .demo-browser-bar span:nth-child(2){ background:var(--lime); }
+  .demo-browser-bar span:nth-child(3){ background:var(--violet-light); }
+  .demo-browser-url{
+    margin-left:6px; font-family:'JetBrains Mono'; font-size:0.72rem; color:var(--muted);
+    background:var(--panel); border:1px solid var(--line); border-radius:999px;
+    padding:5px 12px; flex-grow:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .demo-browser-body{ padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .demo-block{
+    border:1px dashed var(--line); border-radius:10px; padding:14px;
+    display:flex; align-items:center; gap:10px;
+    font-family:'JetBrains Mono'; font-size:0.76rem; color:var(--violet-light);
+    background:rgba(124,58,237,0.07);
+  }
+  .demo-block .demo-icon{ font-size:1rem; flex-shrink:0; }
+  .demo-block.nav{ padding:10px 14px; color:var(--muted); }
+  .demo-block.hero{ min-height:64px; background:rgba(124,58,237,0.14); color:var(--text); font-size:0.82rem; }
+  .demo-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .demo-grid .g-item{
+    border:1px dashed var(--line); border-radius:8px; padding:14px 6px; text-align:center;
+    background:rgba(212,255,63,0.06); font-family:'JetBrains Mono'; font-size:0.7rem; color:var(--lime);
+  }
+  .demo-block.footer{ color:var(--muted); font-size:0.72rem; justify-content:center; }
+  .demo-note{ margin-top:16px; color:var(--muted); font-size:0.8rem; text-align:center; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ border-top:1px solid var(--line); padding:48px 0; position:relative; z-index:1; }
+  footer .wrap{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+  footer .foot-links{ display:flex; gap:24px; color:var(--muted); font-size:0.9rem; }
+  footer small{ color:var(--muted); font-size:0.85rem; }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:900px){
+    .navlinks{ display:none; }
+    .hero-inner{ grid-template-columns:1fr; }
+    .services-grid{ grid-template-columns:1fr 1fr; }
+    .testimonials-grid{ grid-template-columns:1fr; }
+    .pricing-grid{ grid-template-columns:1fr; }
+    .price-card.featured{ transform:none; }
+    .auto-grid{ grid-template-columns:1fr; }
+    .quote-inner{ grid-template-columns:1fr; }
+    .two-col-grid{ grid-template-columns:1fr; }
+    .form-shell{ grid-template-columns:1fr; padding:28px; }
+  }
+  @media (max-width:560px){
+    .services-grid{ grid-template-columns:1fr; }
+    .form-row{ grid-template-columns:1fr; }
+    header.hero{ padding:64px 0 56px; }
+    section{ padding:64px 0; }
+    .process-row{ grid-template-columns:1fr; gap:8px; }
+    .review-toast{ left:12px; right:12px; bottom:12px; max-width:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<nav>
+  <div class="wrap">
+    <div class="logo"><span class="dot"></span>MDwebsites</div>
+    <div class="navlinks">
+      <a href="#services">Services</a>
+      <a href="#process">Process</a>
+      <a href="#testimonials">Reviews</a>
+      <a href="#quote">Free Quote</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#automation">Automation</a>
+    </div>
+    <a href="#inquire" class="nav-cta">Start a project</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <div class="eyebrow">● Websites + system automation</div>
+      <h1 class="headline">Get a site built, then get your <span class="accent">busywork</span> automated <span class="accent2">out</span>.</h1>
+      <p class="sub">MDwebsites designs and builds your website, then wires up the repetitive parts of your business — bookings, follow-ups, invoices, leads — so they run without you touching them.</p>
+      <div class="hero-ctas">
+        <a href="#inquire" class="btn-primary">Get a quote</a>
+        <a href="#pricing" class="btn-secondary">See pricing</a>
+      </div>
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-header"><span></span><span></span><span></span></div>
+      <div class="node done">
+        <div class="idx">✓</div>
+        <div>
+          <div class="label-main">Inquiry received</div>
+          <div class="label-sub">form → inbox, instantly</div>
+        </div>
+      </div>
+      <div class="connector"></div>
+      <div class="node done">
+        <div class="idx">✓</div>
+        <div>
+          <div class="label-main">Site built &amp; launched</div>
+          <div class="label-sub">design → dev → live</div>
+        </div>
+      </div>
+      <div class="connector"></div>
+      <div class="node active">
+        <div class="idx">3</div>
+        <div>
+          <div class="label-main">Workflow automated</div>
+          <div class="label-sub">no manual follow-up needed</div>
+        </div>
+        <div class="pulse"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">What we build</div>
+      <h2>Two problems, one team.</h2>
+      <p>Most agencies stop at the website. We keep going — into the parts of running your business that eat your time.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="icon">🖥️</div>
+        <h3>Custom websites</h3>
+        <p>Fully custom design and build — no drag-and-drop template. Fast, mobile-first, and built to actually convert visitors.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">🛒</div>
+        <h3>Online stores</h3>
+        <p>Product catalogs, checkout, and payments set up so you can start taking orders without a developer on standby.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">🔁</div>
+        <h3>Workflow automation</h3>
+        <p>We connect the tools you already use so leads, bookings, and follow-ups move themselves — no more copy-pasting between apps.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">📋</div>
+        <h3>Booking &amp; intake systems</h3>
+        <p>Clients book, fill out forms, and get confirmations automatically, synced straight to your calendar.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">🧾</div>
+        <h3>Invoicing &amp; payments</h3>
+        <p>Automatic invoice generation, payment reminders, and receipts — sent without you lifting a finger.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">📈</div>
+        <h3>Ongoing support</h3>
+        <p>Monthly updates, monitoring, and small edits so your site and systems keep working as your business changes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">How it works</div>
+      <h2>From inquiry to a system that runs itself.</h2>
+    </div>
+    <div class="process-list">
+      <div class="process-row">
+        <div class="step-label">01 / intake</div>
+        <div>
+          <h3>You tell us what's slowing you down</h3>
+          <p>Fill out the inquiry form below with what you need — a new site, a rebuild, or specific tasks you want off your plate. We reply within one business day with next steps.</p>
+        </div>
+      </div>
+      <div class="process-row">
+        <div class="step-label">02 / plan</div>
+        <div>
+          <h3>We scope the build and the automations</h3>
+          <p>You get a clear plan: what gets designed, what gets connected, and a fixed price before any work starts. No surprise invoices later.</p>
+        </div>
+      </div>
+      <div class="process-row">
+        <div class="step-label">03 / build</div>
+        <div>
+          <h3>Design, development, and setup</h3>
+          <p>We build the site and wire up the workflows in parallel, with check-ins so you can react early instead of at the end.</p>
+        </div>
+      </div>
+      <div class="process-row">
+        <div class="step-label">04 / launch</div>
+        <div>
+          <h3>Go live, then keep it running</h3>
+          <p>Your site launches and your automations start running immediately. Support plans keep everything maintained as your needs change.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Reviews</div>
+      <h2>Don't just take our word for it.</h2>
+      <p>A few notes from businesses we've built sites and automations for.</p>
+    </div>
+    <div class="testimonials-grid">
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"We used to lose leads because nobody replied fast enough. Now every form fill gets an instant response and lands right in our CRM. Bookings are up and I'm not glued to my inbox anymore."</p>
+        <div class="t-person">
+          <div class="t-avatar">JR</div>
+          <div>
+            <div class="t-name">Jane Rivera</div>
+            <div class="t-role">Owner, Rivera Studio</div>
+          </div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"The site looked great, but the invoicing automation is what actually changed things for us. Reminders go out on their own and we get paid faster without the awkward follow-up emails."</p>
+        <div class="t-person">
+          <div class="t-avatar">DK</div>
+          <div>
+            <div class="t-name">Daniel Kim</div>
+            <div class="t-role">Founder, Kim &amp; Co. Consulting</div>
+          </div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"Fixed price, no surprises, and they actually explained what each automation would do before building it. Booking confirmations and reminders now run themselves — huge time save for a two-person shop."</p>
+        <div class="t-person">
+          <div class="t-avatar">AT</div>
+          <div>
+            <div class="t-name">Amara Torres</div>
+            <div class="t-role">Owner, Torres Nail Bar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="t-disclaimer">Illustrative testimonials for demonstration purposes.</p>
+  </div>
+</section>
+
+<section id="quote" class="quote-strip">
+  <div class="wrap quote-inner">
+    <div class="quote-copy">
+      <div class="eyebrow">Free, no obligation</div>
+      <h2>Get a free quote before you pick a plan.</h2>
+      <p>Tell us what you need in 30 seconds. We'll reply with a real price — not just a tier — so you know exactly what you're paying for before you commit to anything.</p>
+      <a href="#inquire" class="btn-primary">Get my free quote</a>
+    </div>
+    <div class="quote-card">
+      <div class="node done"><div class="idx">✓</div><div><div class="label-main">No cost to ask</div><div class="label-sub">quotes are always free</div></div></div>
+      <div class="connector"></div>
+      <div class="node done"><div class="idx">✓</div><div><div class="label-main">No pressure</div><div class="label-sub">walk away anytime</div></div></div>
+      <div class="connector"></div>
+      <div class="node active"><div class="idx">✓</div><div><div class="label-main">Real number, fast</div><div class="label-sub">reply within 1 business day</div></div><div class="pulse"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="automation" class="auto-strip">
+  <div class="wrap auto-grid">
+    <div>
+      <div class="eyebrow">Why automate</div>
+      <h2>Stop doing by hand what software can do for you.</h2>
+      <p>Every business has a handful of tasks that repeat every single day — replying to the same questions, chasing invoices, re-typing the same booking into a calendar. We find those tasks and remove them from your plate.</p>
+      <a href="#inquire" class="btn-primary">Tell us what to automate</a>
+    </div>
+    <ul class="auto-list">
+      <li><span class="check">→</span> New lead fills out a form — gets an instant reply and lands in your CRM automatically</li>
+      <li><span class="check">→</span> Booking made — confirmation sent, calendar updated, reminder scheduled</li>
+      <li><span class="check">→</span> Invoice due — generated, sent, and followed up on without a reminder from you</li>
+      <li><span class="check">→</span> Customer question — routed to the right person or answered instantly</li>
+      <li><span class="check">→</span> New order — inventory updated, receipt sent, shipping notified</li>
+    </ul>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap two-col-grid">
+    <div class="pricing-col">
+      <div class="section-head" style="margin-bottom:32px;">
+        <div class="eyebrow">Pricing</div>
+        <h2>Straightforward plans, fixed prices.</h2>
+        <p>Pick a plan to see what's included, then send your details on the right — we'll follow up with a fixed price within 1 business day.</p>
+      </div>
+
+      <div class="tier-toggle" role="tablist" aria-label="Pricing plans">
+        <button type="button" class="tier-btn active" data-tier="basic" role="tab" aria-selected="true">Basic</button>
+        <button type="button" class="tier-btn" data-tier="pro" role="tab" aria-selected="false">Pro</button>
+        <button type="button" class="tier-btn" data-tier="custom" role="tab" aria-selected="false">Custom</button>
+      </div>
+
+      <div class="tier-display" id="tierDisplay">
+        <div class="tier-badge">MOST POPULAR</div>
+        <div class="tier-price-big" id="tierPrice">$50<span>avg</span></div>
+        <p class="tier-desc-big" id="tierDesc">A simple, professional single-page site to get you online fast.</p>
+        <div class="stat-rows" id="tierRows"></div>
+        <div class="tier-cta-row">
+          <a href="#inquire" class="btn-primary tier-cta" id="tierCta">Choose Basic</a>
+          <button type="button" class="btn-secondary" id="tierPreviewBtn">Preview demo</button>
+        </div>
+      </div>
+
+      <p class="pricing-note">Prices are averages and vary by scope. Standalone automation packages (no new site) also available.</p>
+    </div>
+
+    <div class="inquire-col" id="inquire">
+      <div class="form-shell-compact">
+        <div class="eyebrow">Start here</div>
+        <h2>Tell us what you need built.</h2>
+        <p>Whether it's a full website, a single automation, or both — describe it below and we'll follow up with a plan and a fixed price. No obligation to move forward.</p>
+        <form id="inquiryForm" action="https://formspree.io/f/xeeydnlj" method="POST">
+          <div class="form-row">
+            <div class="field">
+              <label for="name">Name</label>
+              <input type="text" name="name" id="name" required placeholder="Jane Rivera">
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" name="email" id="email" required placeholder="jane@business.com">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="business">Business name</label>
+              <input type="text" name="business" id="business" placeholder="Rivera Studio">
+            </div>
+            <div class="field">
+              <label for="budget">Budget range</label>
+              <select name="budget" id="budget">
+                <option>Under $50</option>
+                <option>$50 – $150</option>
+                <option>$150 – $300</option>
+                <option>$300 – $500</option>
+                <option>Not sure yet</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="need">What do you need?</label>
+            <select name="need" id="need">
+              <option>A new website</option>
+              <option>Automate part of my business</option>
+              <option>Both a website and automation</option>
+              <option>Not sure — need advice</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="details">Tell us more</label>
+            <textarea name="details" id="details" placeholder="e.g. I run a nail salon and want online booking, plus automatic appointment reminders."></textarea>
+          </div>
+          <button type="submit" class="submit-btn">Send inquiry</button>
+          <div class="form-status" id="formStatus"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="review-toast" id="reviewToast" role="status" aria-live="polite">
+  <div class="rt-avatar" id="rtAvatar">JR</div>
+  <div class="rt-body">
+    <div class="rt-top">
+      <div class="rt-name" id="rtName">Jane Rivera</div>
+      <button type="button" class="rt-close" id="rtClose" aria-label="Dismiss">✕</button>
+    </div>
+    <div class="rt-stars">★★★★★</div>
+    <div class="rt-text" id="rtText">Loved working with this team.</div>
+  </div>
+</div>
+
+<div class="demo-modal-overlay" id="demoOverlay">
+  <div class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+    <div class="demo-modal-head">
+      <div>
+        <h3 id="demoTitle">Basic plan — example layout</h3>
+        <p id="demoSubtitle">A rough idea of what's included. Your actual site is custom-designed for your business.</p>
+      </div>
+      <button type="button" class="demo-close" id="demoClose" aria-label="Close preview">✕</button>
+    </div>
+    <div class="demo-browser">
+      <div class="demo-browser-bar">
+        <span></span><span></span><span></span>
+        <div class="demo-browser-url" id="demoUrl">yourbusiness.com</div>
+      </div>
+      <div class="demo-browser-body" id="demoBody"></div>
+    </div>
+    <p class="demo-note">This is an illustrative wireframe, not a live site — your final design will be built from scratch.</p>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="logo"><span class="dot"></span>MDwebsites</div>
+    <div class="foot-links">
+      <a href="#services">Services</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#inquire">Contact</a>
+    </div>
+    <small>© 2026 MDwebsites. All rights reserved.</small>
+  </div>
+</footer>
+
+<script>
+  const inquiryForm = document.getElementById('inquiryForm');
+  inquiryForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    const status = document.getElementById('formStatus');
+    const form = e.target;
+    status.textContent = 'Sending…';
+    status.className = 'form-status';
+
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(response => {
+      if (response.ok) {
+        status.textContent = '✓ Inquiry sent — we\'ll be in touch within 1 business day.';
+        status.className = 'form-status ok';
+        form.reset();
+      } else {
+        status.textContent = '⚠ Something went wrong — please email us directly.';
+        status.className = 'form-status err';
+      }
+    })
+    .catch(() => {
+      status.textContent = '⚠ Something went wrong — please email us directly.';
+      status.className = 'form-status err';
+    });
+  });
+
+  /* ---------- PRICING TIER TOGGLE ---------- */
+  const tiers = {
+    basic: {
+      price: '$50', unit: 'avg',
+      desc: 'A simple, professional single-page site to get you online fast.',
+      rows: [
+        ['Pages', '1–2 pages'],
+        ['Design', 'Template-based'],
+        ['Automation', 'Not included'],
+        ['Revisions', '1 round'],
+        ['Support', '7-day launch support']
+      ],
+      cta: 'Choose Basic', popular: false,
+      demoUrl: 'yourbusiness.com',
+      demoBlocks: [
+        { type: 'nav', label: 'Logo + full nav + checkout button' },
+        { type: 'hero', label: 'Hero banner — headline + CTA button' },
+        { type: 'section', label: 'About / what you do' },
+        { type: 'section', label: 'Contact form' },
+        { type: 'footer', label: 'Footer — hours, address, socials' }
+      ]
+    },
+    pro: {
+      price: '$150', unit: 'avg',
+      desc: 'For businesses ready to automate their busywork too.',
+      rows: [
+        ['Pages', 'Up to 6 pages'],
+        ['Design', 'Custom, no templates'],
+        ['Automation', '1 workflow included'],
+        ['Booking/intake', 'Included'],
+        ['Support', '30-day support & monitoring']
+      ],
+      cta: 'Choose Pro', popular: true,
+      demoUrl: 'yourbusiness.com',
+      demoBlocks: [
+        { type: 'nav', label: 'Logo + full nav + booking + checkout' },
+        { type: 'hero', label: 'Hero banner — custom imagery + CTA' },
+        { type: 'section', label: 'Services / offerings grid' },
+        { type: 'grid', items: ['Booking widget', 'Reviews', 'FAQ'] },
+        { type: 'section', label: 'Automated intake form → CRM + email follow-up' },
+        { type: 'footer', label: 'Footer — hours, map, socials' }
+      ]
+    },
+    custom: {
+      price: '$500', unit: 'max',
+      desc: 'For stores, multi-location businesses, or complex systems.',
+      rows: [
+        ['Pages', 'Up to 12 pages'],
+        ['Design', 'Fully custom + integrations'],
+        ['Automation', 'Multiple workflows'],
+        ['Integrations', 'CRM, payments, etc.'],
+        ['Support', 'Dedicated support plan']
+      ],
+      cta: 'Request a quote', popular: false,
+      demoUrl: 'yourbusiness.com/shop',
+      demoBlocks: [
+        { type: 'nav', label: 'Logo + full nav + search + cart/checkout + account login + location switcher' },
+        { type: 'hero', label: 'Hero banner — featured promo' },
+        { type: 'grid', items: ['Product', 'Product', 'Product'] },
+        { type: 'section', label: 'Store locator / multi-location map' },
+        { type: 'section', label: 'Checkout + payments + order automation' },
+        { type: 'footer', label: 'Footer — locations, support, socials' }
+      ]
+    }
+  };
+
+  const tierButtons = document.querySelectorAll('.tier-btn');
+  const tierDisplay = document.getElementById('tierDisplay');
+  const tierPrice = document.getElementById('tierPrice');
+  const tierDesc = document.getElementById('tierDesc');
+  const tierRows = document.getElementById('tierRows');
+  const tierCta = document.getElementById('tierCta');
+  const budgetSelect = document.getElementById('budget');
+
+  const budgetByTier = { basic: '$50 – $150', pro: '$150 – $300', custom: '$300 – $500' };
+
+  let currentTier = 'basic';
+
+  function renderTier(key){
+    currentTier = key;
+    const t = tiers[key];
+    tierPrice.innerHTML = t.price + '<span>' + t.unit + '</span>';
+    tierDesc.textContent = t.desc;
+    tierRows.innerHTML = t.rows.map(function(r){
+      return '<div class="stat-row"><span class="stat-label">' + r[0] + '</span><span class="stat-value">' + r[1] + '</span></div>';
+    }).join('');
+    tierCta.textContent = t.cta;
+    tierDisplay.classList.toggle('is-pro', t.popular);
+    tierButtons.forEach(function(b){
+      const active = b.dataset.tier === key;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  tierButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const key = btn.dataset.tier;
+      renderTier(key);
+      if (budgetSelect && budgetByTier[key]) budgetSelect.value = budgetByTier[key];
+    });
+  });
+
+  renderTier('basic');
+
+  /* ---------- DEMO PREVIEW MODAL ---------- */
+  const demoOverlay = document.getElementById('demoOverlay');
+  const demoTitle = document.getElementById('demoTitle');
+  const demoSubtitle = document.getElementById('demoSubtitle');
+  const demoUrl = document.getElementById('demoUrl');
+  const demoBody = document.getElementById('demoBody');
+  const demoClose = document.getElementById('demoClose');
+  const tierPreviewBtn = document.getElementById('tierPreviewBtn');
+  const tierNames = { basic: 'Basic', pro: 'Pro', custom: 'Custom' };
+  let lastFocused = null;
+
+  function renderDemoBlock(block){
+    if (block.type === 'grid') {
+      const items = block.items.map(function(i){ return '<div class="g-item">' + i + '</div>'; }).join('');
+      return '<div class="demo-grid">' + items + '</div>';
+    }
+    const icons = { nav: '☰', hero: '✦', section: '▢', footer: '—' };
+    return '<div class="demo-block ' + block.type + '"><span class="demo-icon">' + (icons[block.type] || '▢') + '</span>' + block.label + '</div>';
+  }
+
+  function openDemo(){
+    const t = tiers[currentTier];
+    demoTitle.textContent = tierNames[currentTier] + ' plan — example layout';
+    demoUrl.textContent = t.demoUrl;
+    demoBody.innerHTML = t.demoBlocks.map(renderDemoBlock).join('');
+    lastFocused = document.activeElement;
+    demoOverlay.classList.add('open');
+    demoClose.focus();
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDemo(){
+    demoOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+    if (lastFocused) lastFocused.focus();
+  }
+
+  tierPreviewBtn.addEventListener('click', openDemo);
+  demoClose.addEventListener('click', closeDemo);
+  demoOverlay.addEventListener('click', function(e){
+    if (e.target === demoOverlay) closeDemo();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && demoOverlay.classList.contains('open')) closeDemo();
+  });
+
+  /* ---------- FLOATING REVIEW TOAST ---------- */
+  const reviews = [
+    { initials: 'JR', name: 'Jane Rivera', text: 'We used to lose leads because nobody replied fast enough. Now every form fill gets an instant response.' },
+    { initials: 'DK', name: 'Daniel Kim', text: 'The invoicing automation is what actually changed things for us — reminders go out on their own now.' },
+    { initials: 'AT', name: 'Amara Torres', text: 'Fixed price, no surprises. Booking confirmations now run themselves — huge time save.' }
+  ];
+
+  const toastEl = document.getElementById('reviewToast');
+  const rtAvatar = document.getElementById('rtAvatar');
+  const rtName = document.getElementById('rtName');
+  const rtText = document.getElementById('rtText');
+  const rtClose = document.getElementById('rtClose');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let toastIndex = 0;
+  let toastTimer = null;
+  let cycleTimer = null;
+  let dismissedForSession = false;
+
+  function showToast(){
+    if (dismissedForSession) return;
+    const r = reviews[toastIndex % reviews.length];
+    rtAvatar.textContent = r.initials;
+    rtName.textContent = r.name;
+    rtText.textContent = r.text;
+    toastEl.classList.add('show');
+    toastIndex++;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 7000);
+  }
+
+  function hideToast(){
+    toastEl.classList.remove('show');
+  }
+
+  rtClose.addEventListener('click', function(){
+    dismissedForSession = true;
+    hideToast();
+    clearTimeout(toastTimer);
+    clearInterval(cycleTimer);
+  });
+
+  if (!reducedMotion) {
+    setTimeout(showToast, 4000);
+    cycleTimer = setInterval(showToast, 14000);
+  }
+
+</script>
+
+</body>
+</html>
